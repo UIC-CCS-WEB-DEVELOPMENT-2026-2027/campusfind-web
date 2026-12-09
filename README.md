@@ -18,8 +18,6 @@ The project aims to make campus lost-and-found reporting more organized, accessi
 
 ### The Team
 
-### The Team
-
 - Caban
 - Antonio
 - Khee
