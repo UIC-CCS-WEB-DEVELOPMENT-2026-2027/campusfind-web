@@ -60,8 +60,9 @@ The project aims to make campus lost-and-found reporting more organized, accessi
 - **Development and Build Tool:** Vite
 - **Programming Language:** JavaScript (JSX)
 - **Styling:** CSS
-- **Data Storage:** Browser `localStorage` for supported user-generated data and report persistence.
-- **Sample Data:** JSON-based item records used to demonstrate the lost-and-found listing interface.
+- **Backend API:** Laravel with Sanctum session authentication.
+- **Data Storage:** MySQL for accounts, reports, contact requests, and messages.
+- **Photo Storage:** Laravel public storage for uploaded report photos.
 - **Version Control:** Git and GitHub
 - **Deployment:** Vercel
 
@@ -78,57 +79,68 @@ CampusFind uses a component-based design to organize the interface and make indi
 
 ## Project Structure
 
-The project uses a component-based folder structure to separate the main application, reusable interface components, sample data, and styling.
+The frontend and backend are kept in separate top-level folders:
 
 ```text
-src/
-├── assets/                 # Images and other static assets
-├── components/
-│   ├── Navbar.jsx          # Main navigation
-│   ├── Footer.jsx          # Page footer
-│   ├── Dashboard.jsx       # Main lost-and-found board
-│   ├── UserDashboard.jsx   # User report dashboard
-│   ├── LoginForm.jsx       # Login interface
-│   ├── ReportForm.jsx      # Lost/found report form
-│   ├── ItemDetails.jsx     # Individual item details
-│   ├── DateSorting.jsx     # Date range filter
-│   └── *.css               # Component stylesheets
-├── data/
-│   └── items.json          # Sample item listings
-├── App.jsx                 # Main application and page rendering
-├── App.css                 # Application-level styles
-└── main.jsx                # React entry point
+campusfind-web/
+├── frontend/               # React and Vite application
+│   ├── public/
+│   ├── src/
+│   ├── package.json
+│   └── vite.config.js
+├── backend/                # Laravel application
+├── .gitignore
+└── README.md
 ```
 
-*Note: This structure highlights the main files and components. Refer to the repository for the complete and current project structure.*
+Run the frontend commands from its directory:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Run the backend from a second terminal. First create the MySQL database named `campusfind_db`, then configure `backend/.env` with your local MySQL credentials:
+
+```powershell
+cd backend
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
+
+The frontend defaults to `http://localhost:8000` for its API. Override this with `VITE_API_URL` in `frontend/.env` if needed. Keep `.env` files and database credentials private.
 
 ---
 
 ## Data Management
 
-CampusFind uses browser-based storage for supported user-generated data in its current prototype implementation.
+CampusFind sends authentication and application data to the Laravel backend.
 
-- **Sample Listings:** Initial item reports are provided through the project's JSON sample data.
-- **Local Persistence:** Supported user-generated reports and related information can be saved in the browser's `localStorage`.
-- **Page Refreshes:** Data saved in `localStorage` can persist when the page is refreshed in the same browser.
-- **Browser-Specific Storage:** Locally saved data is not automatically synchronized across different browsers or devices.
+- **Accounts:** Registration and sign-in use Laravel authentication; passwords are hashed by Laravel and sessions are held by the server.
+- **Reports:** Reports, owners, statuses, and listing visibility are stored in MySQL.
+- **Photos:** Uploaded item photos are stored by Laravel's public filesystem; the database stores their paths.
+- **Conversations:** Contact requests, messages, and outcomes are stored in MySQL.
+- **Demo Data:** `php artisan db:seed` inserts sample users and reports. The sample accounts use the shared password `password`; use them only for local development.
 
-> **Note on Data Storage:** CampusFind is a prototype intended for demonstration and educational purposes. It does not currently provide a centralized backend database or guarantee real-time synchronization between users and devices. Reports, conversations, and other user-generated data saved in browser storage may only be available in the browser where they were created. Clearing browser data, manually clearing `localStorage`, or using a different browser or device may cause locally stored information to become unavailable or be lost. Sample reports are for demonstration and should not be treated as verified real-world lost-and-found records. Users should independently verify an item's ownership before arranging its return. Do not rely on CampusFind as the sole record of an important report or as a guarantee that an item will be recovered.
+> This is an academic prototype. Seeded reports are fictional; users should verify ownership before arranging item returns. Production deployment still requires a security and privacy review, secure production configuration, and appropriate operational controls.
 
 ---
 
 ## Project Scope and Future Development
 
-The current version demonstrates the core user interface and lost-and-found reporting workflow. Additional development may be needed before the platform can be used as a fully operational campus-wide service.
+The current version persists the main account, report, and conversation flows. Additional development may be needed before the platform can be used as a fully operational campus-wide service.
 
 Potential improvements include:
 
-- **Centralized Backend Database:** Store reports and user data in a shared database accessible to authorized users.
-- **Real Authentication:** Implement secure, production-ready account authentication and authorization.
-- **Cross-Device Synchronization:** Allow reports and status updates to remain consistent across devices.
 - **Notifications:** Notify users about relevant contact requests and report updates.
 - **Administrative Tools:** Provide authorized campus personnel with tools to moderate reports and manage the lost-and-found process.
 - **Enhanced Verification:** Introduce stronger procedures for verifying ownership and preventing fraudulent claims.
+- **Production Readiness:** Add deployment-specific security settings, monitoring, backups, and privacy controls.
 
 ---
 

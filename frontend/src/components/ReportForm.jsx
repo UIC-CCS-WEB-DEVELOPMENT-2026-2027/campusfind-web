@@ -36,6 +36,9 @@ function ReportForm({ report, initialType = 'Lost', onSave, onCancel }) {
   const [description, setDescription] = useState(report?.description ?? '')
   const [dateValue, setDateValue] = useState(toDateTimeInput(report?.dateValue))
   const [image, setImage] = useState(report?.image ?? '')
+  const [photoFile, setPhotoFile] = useState(null)
+  const [removePhoto, setRemovePhoto] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => () => {
@@ -43,6 +46,11 @@ function ReportForm({ report, initialType = 'Lost', onSave, onCancel }) {
       previousFocusRef.current.focus()
     }
   }, [])
+
+  useEffect(() => {
+    if (!image.startsWith('blob:')) return undefined
+    return () => URL.revokeObjectURL(image)
+  }, [image])
 
   const closeDialog = () => {
     if (!isClosing) setIsClosing(true)
@@ -87,25 +95,18 @@ function ReportForm({ report, initialType = 'Lost', onSave, onCancel }) {
     }
 
     if (file.size > 1024 * 1024) {
-      setError('Choose an image smaller than 1 MB for this browser-only demo.')
+      setError('Choose an image smaller than 1 MB.')
       event.target.value = ''
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setImage(reader.result)
-        setError('')
-      } else {
-        setError('The selected image could not be read. Please choose another file.')
-      }
-    }
-    reader.onerror = () => setError('The selected image could not be read. Please choose another file.')
-    reader.readAsDataURL(file)
+    setPhotoFile(file)
+    setImage(URL.createObjectURL(file))
+    setRemovePhoto(false)
+    setError('')
   }
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
     if (type === 'Found' && !image) {
       setError('Please add a photo for a found item.')
@@ -113,24 +114,31 @@ function ReportForm({ report, initialType = 'Lost', onSave, onCancel }) {
     }
 
     const date = formatReportDate(dateValue)
-    const saved = onSave({
-      ...report,
-      name: name.trim(),
-      type,
-      category: category.trim(),
-      location: location.trim(),
-      description: description.trim(),
-      date,
-      dateValue,
-      image,
-      icon: report?.icon ?? (type === 'Found' ? '📦' : '🔎'),
-      color: report?.color ?? 'lavender',
-      status: report?.status ?? 'In review',
-      isListed: report?.isListed ?? true,
-      imageCredit: image.startsWith('data:') ? '' : report?.imageCredit ?? '',
-      imageSource: image.startsWith('data:') ? '' : report?.imageSource ?? '',
-    })
-    if (saved) closeDialog()
+    setIsSaving(true)
+    try {
+      const saved = await onSave({
+        ...report,
+        name: name.trim(),
+        type,
+        category: category.trim(),
+        location: location.trim(),
+        description: description.trim(),
+        date,
+        dateValue,
+        image,
+        photoFile,
+        removePhoto,
+        icon: report?.icon ?? (type === 'Found' ? '📦' : '🔎'),
+        color: report?.color ?? 'lavender',
+        status: report?.status ?? 'In review',
+        isListed: report?.isListed ?? true,
+        imageCredit: report?.imageCredit ?? '',
+        imageSource: report?.imageSource ?? '',
+      })
+      if (saved) closeDialog()
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -203,19 +211,30 @@ function ReportForm({ report, initialType = 'Lost', onSave, onCancel }) {
             <input accept="image/*" onChange={handlePhotoChange} required={type === 'Found' && !image} type="file" />
             <span className="photo-help">
               {type === 'Found'
-                ? 'Add a photo so the owner can recognize it. Images up to 1 MB are stored locally in this browser.'
-                : 'A photo is optional. Images up to 1 MB are stored locally in this browser.'}
+                ? 'Add a photo so the owner can recognize it. Images up to 1 MB are uploaded to the server.'
+                : 'A photo is optional. Images up to 1 MB are uploaded to the server.'}
             </span>
           </label>
           {image && (
             <div className="report-photo-preview">
               <img src={image} alt="Selected item" />
-              <button type="button" onClick={() => setImage('')}>Remove photo</button>
+              <button
+                type="button"
+                onClick={() => {
+                  setImage('')
+                  setPhotoFile(null)
+                  setRemovePhoto(Boolean(report?.image))
+                }}
+              >
+                Remove photo
+              </button>
             </div>
           )}
           <div className="report-form-actions">
-            <button className="cancel-report-button" onClick={closeDialog} type="button">Cancel</button>
-            <button className="save-report-button" type="submit">{report ? 'Save changes' : 'Publish report'}</button>
+            <button className="cancel-report-button" disabled={isSaving} onClick={closeDialog} type="button">Cancel</button>
+            <button className="save-report-button" disabled={isSaving} type="submit">
+              {isSaving ? 'Saving…' : report ? 'Save changes' : 'Publish report'}
+            </button>
           </div>
         </form>
       </section>
