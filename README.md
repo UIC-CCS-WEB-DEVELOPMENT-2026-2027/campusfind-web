@@ -2,7 +2,7 @@
 
 **Campus Lost and Found Platform**
 
-[**Live Demo: View CampusFind on Vercel**](https://campusfind-web-swart.vercel.app/](https://frontend-sage-one-26.vercel.app/)
+[**Live Demo: View CampusFind on Vercel**](https://frontend-sage-one-26.vercel.app/)
 
 > **AI Disclosure:** Parts of this project's codebase and README documentation were developed with the assistance of Artificial Intelligence tools. AI was used to support development, code generation, UI/UX design, debugging, and documentation. The final implementation and project decisions remain subject to the team's review and verification.
 
