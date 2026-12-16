@@ -1,6 +1,5 @@
 
 import { useMemo, useState } from 'react'
-import sampleItems from '../data/items.json'
 import ItemDetails from './ItemDetails'
 import ReportForm from './ReportForm'
 import DateSorting from './DateSorting'
@@ -9,8 +8,8 @@ import './Dashboard.css'
 const ITEMS_PER_PAGE = 6
 
 function Dashboard({
-  items = sampleItems,
-  currentUserEmail,
+  items = [],
+  currentUserId,
   contactRequests,
   onSendContactRequest,
   onReportItem,
@@ -175,8 +174,8 @@ function Dashboard({
     onReportItem(requestedType)
   }
 
-  const saveReport = (report) => {
-    if (onSaveReport(report)) {
+  const saveReport = async (report) => {
+    if (await onSaveReport(report)) {
       setReportSaved(true)
       return true
     }
@@ -261,9 +260,7 @@ function Dashboard({
       </section>
 
       <p className="prototype-notice" role="note">
-        Prototype: sample reports are for demonstration. Your
-        reports and conversations are saved only in this browser;
-        they do not sync to other devices or send notifications.
+        Reports and conversations are saved to the CampusFind database. Only listed reports appear on the public board.
       </p>
 
       <section
@@ -282,7 +279,7 @@ function Dashboard({
           </div>
 
           <div className="listing-actions">
-            {currentUserEmail && (
+            {currentUserId && (
               <a
                 className="manage-reports-link"
                 href="#dashboard"
@@ -291,9 +288,7 @@ function Dashboard({
               </a>
             )}
 
-            <span className="sample-note">
-              Sample reports + this browser
-            </span>
+            <span className="sample-note">Server reports</span>
           </div>
         </div>
 
@@ -621,12 +616,12 @@ function Dashboard({
           requestSent={contactRequests?.some(
             (request) =>
               request.reportId === selectedItem.id &&
-              request.senderEmail === currentUserEmail &&
+              request.senderEmail === session?.email &&
               ['Contacting', 'Matched'].includes(request.status)
           )}
           relatedReports={listedItems.filter(
             (report) =>
-              report.ownerEmail === currentUserEmail &&
+              report.ownerId === currentUserId &&
               report.type !== selectedItem.type &&
               !['Claimed', 'Delisted'].includes(report.status)
           )}

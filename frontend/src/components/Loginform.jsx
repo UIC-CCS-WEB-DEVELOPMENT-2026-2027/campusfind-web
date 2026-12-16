@@ -44,7 +44,7 @@ function LoginForm({ onSignIn, onSignUp }) {
       </p>
 
       <div className="auth-notice" role="note">
-        Prototype only: your account and password hash are stored in this browser, are not shared across devices, and this is not secure production sign-in.
+        Your account is stored securely on the CampusFind server. Use a unique password and do not share it.
       </div>
 
       {message && (

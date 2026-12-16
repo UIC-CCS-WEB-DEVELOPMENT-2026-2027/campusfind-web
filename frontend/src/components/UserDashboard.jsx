@@ -11,9 +11,9 @@ function ConversationCard({ thread, session, onReply, onUpdateOutcome }) {
   const latestMessage = thread.messages.at(-1)
   const lastActivity = latestMessage?.createdAt ?? thread.createdAt
 
-  const submitReply = (event) => {
+  const submitReply = async (event) => {
     event.preventDefault()
-    if (onReply(thread.id, message)) {
+    if (await onReply(thread.id, message)) {
       setMessage('')
       setError('')
     } else {
@@ -120,7 +120,7 @@ function UserDashboard({
   const [editingReport, setEditingReport] = useState(() => requestedReportType ? null : undefined)
   const [selectedReport, setSelectedReport] = useState(null)
   const [reportSaveMessage, setReportSaveMessage] = useState('')
-  const reports = items.filter((item) => item.ownerEmail === session.email)
+  const reports = items.filter((item) => item.ownerId === session.id)
   const conversations = contactRequests.filter((request) =>
     [request.ownerEmail, request.senderEmail, request.relatedOwnerEmail].includes(session.email))
     .slice()
@@ -142,8 +142,8 @@ function UserDashboard({
     matched: reports.filter((report) => report.status === 'Matched').length,
   }
 
-  const saveReport = (report) => {
-    if (onSaveReport(report)) {
+  const saveReport = async (report) => {
+    if (await onSaveReport(report)) {
       setReportSaveMessage(report.id
         ? 'Your report changes were saved.'
         : 'Your report has been saved and added to the campus listings.')
@@ -180,7 +180,7 @@ function UserDashboard({
             <h2>{session.name}</h2>
             <p>{session.email}</p>
           </div>
-          <span className="demo-badge">Prototype account</span>
+          <span className="demo-badge">Database account</span>
         </article>
 
         <div className="summary-grid">
@@ -263,7 +263,7 @@ function UserDashboard({
         ) : (
           <p className="contact-requests-empty">No conversations yet. Open a report to contact its owner.</p>
         )}
-        <p className="data-disclaimer">Prototype: conversations and outcomes are stored only in this browser. They do not sync to other devices or send external notifications.</p>
+        <p className="data-disclaimer">Conversations and report outcomes are saved to the CampusFind database.</p>
       </section>
 
       <section className="reports-section" aria-labelledby="reports-title">
@@ -336,9 +336,7 @@ function UserDashboard({
             </div>
           </div>
         )}
-        <p className="data-disclaimer">
-          Prototype only: account data and reports are stored in this browser. They do not sync to other devices, and browser-local authentication is not secure production sign-in.
-        </p>
+        <p className="data-disclaimer">Your account and reports are stored in the CampusFind database.</p>
       </section>
       {editingReport !== undefined && (
         <ReportForm

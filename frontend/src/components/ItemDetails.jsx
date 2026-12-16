@@ -28,13 +28,13 @@ function ItemDetails({
     if (event.target === event.currentTarget && isClosing) onClose()
   }
 
-  const submitContactRequest = (event) => {
+  const submitContactRequest = async (event) => {
     event.preventDefault()
     if (!message.trim()) {
       setContactError('Add a message so the report owner knows why you are contacting them.')
       return
     }
-    if (onSendContactRequest({ item, message, relatedReportId })) {
+    if (await onSendContactRequest({ item, message, relatedReportId })) {
       setSent(true)
       setContactError('')
     } else {
@@ -99,17 +99,17 @@ function ItemDetails({
           )}
           <div className="item-contact">
             <h3>Contact about this report</h3>
-            {!item.ownerEmail ? (
-              <p className="item-contact-note">This is a sample listing and has no account owner to contact.</p>
+            {!item.ownerId ? (
+              <p className="item-contact-note">This listing has no account owner to contact.</p>
             ) : !session ? (
               <p className="item-contact-note">
                 <a href="#login">Sign in</a> to contact the report owner.
               </p>
-            ) : item.ownerEmail === session.email ? (
+            ) : item.ownerId === session.id ? (
               <p className="item-contact-note">This is your report. Contact requests will appear in your dashboard.</p>
             ) : sent || requestSent ? (
               <p className="item-contact-success" role="status">
-                This conversation is saved in this browser. Open your dashboard to exchange messages and update the report outcome.
+                This conversation is saved to the CampusFind database. Open your dashboard to exchange messages and update the report outcome.
               </p>
             ) : ['Claimed', 'Delisted'].includes(item.status) ? (
               <p className="item-contact-note">This report is {item.status.toLowerCase()} and is no longer accepting contact requests.</p>
