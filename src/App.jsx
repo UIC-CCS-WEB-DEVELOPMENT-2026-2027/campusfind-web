@@ -10,7 +10,6 @@ import {
   clearSession,
   loadContactRequests,
   loadItems,
-  loadSession,
   registerAccount,
   saveContactRequests,
   saveItems,
@@ -68,19 +67,29 @@ function readInitialValue(reader, fallback, description) {
   }
 }
 
+const isUicEmail = (email) =>
+  typeof email === 'string' && email.trim().toLowerCase().endsWith('@uic.edu.ph')
+
 function App() {
   const [currentPage, setCurrentPage] = useState(window.location.hash)
   const [initialItemsState] = useState(() => readInitialValue(loadItems, sampleItems, 'Could not load saved listings'))
   const [initialContactRequestsState] = useState(() =>
     readInitialValue(loadContactRequests, [], 'Could not load saved contact requests'))
-  const [initialSession] = useState(() => readInitialValue(loadSession, null, 'Could not load the demo session'))
+  const [initialSession] = useState(() => readInitialValue(() => null, null, 'Could not load the demo session'))
   const [items, setItems] = useState(initialItemsState.value)
   const [contactRequests, setContactRequests] = useState(initialContactRequestsState.value)
-  const [session, setSession] = useState(initialSession.value)
+  const [session, setSession] = useState(null)
   const [requestedReportType, setRequestedReportType] = useState(null)
   const [storageError, setStorageError] = useState(
     initialItemsState.error || initialContactRequestsState.error || initialSession.error,
   )
+
+  useEffect(() => {
+    fetch('/auth/me', { headers: { Accept: 'application/json' } })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((user) => setSession(isUicEmail(user?.email) ? user : null))
+      .catch(() => setSession(null))
+  }, [])
 
   useEffect(() => {
     const syncPage = () => {
@@ -295,11 +304,13 @@ function App() {
   }
 
   const signIn = async (email, password) => {
+    if (!isUicEmail(email)) throw new Error('Only @uic.edu.ph accounts are allowed.')
     const account = await authenticateAccount(email, password)
     startSession(account)
   }
 
   const signUp = async (name, email, password) => {
+    if (!isUicEmail(email)) throw new Error('Only @uic.edu.ph accounts are allowed.')
     const account = await registerAccount(name, email, password)
     startSession(account)
   }
@@ -313,7 +324,7 @@ function App() {
       return
     }
     setSession(null)
-    window.location.hash = '#home'
+    window.location.href = 'http://localhost:8000/auth/logout'
   }
 
   const saveReport = (report) => {
@@ -376,7 +387,7 @@ function App() {
       <Navbar session={session} onSignOut={signOut} />
       {storageError && <div className="app-storage-error" role="alert">{storageError}</div>}
       <main className="app-main">
-        {currentPage === '#login' ? (
+        {!session || currentPage === '#login' ? (
           <div className="route-transition" key="login">{loginForm}</div>
         ) : currentPage === '#dashboard' ? (
           session ? (
