@@ -1,124 +1,152 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './Loginform.css'
 
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
+).replace(/\/$/, '')
+
 function LoginForm({ onSignIn, onSignUp }) {
-  const [mode, setMode] = useState('sign-in')
+  const [isSignUp, setIsSignUp] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [message, setMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const isSignUp = mode === 'sign-up'
+  const [error, setError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+
+  const rejected =
+    new URLSearchParams(window.location.search).get('error') === 'not_uic'
+
+  // Remove the error parameter after detecting it.
+  useEffect(() => {
+    if (rejected) {
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [rejected])
 
   const submit = async (event) => {
     event.preventDefault()
-    setMessage('')
+    setError('')
+    setSubmitting(true)
 
-    if (isSignUp && password !== confirmPassword) {
-      setMessage('Passwords do not match.')
-      return
-    }
-
-    setIsSubmitting(true)
     try {
       if (isSignUp) {
-        await onSignUp(name, email, password)
+        await onSignUp(name.trim(), email.trim(), password)
       } else {
-        await onSignIn(email, password)
+        await onSignIn(email.trim(), password)
       }
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not complete sign-in. Please try again.')
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : 'Unable to continue. Please try again.'
+      )
     } finally {
-      setIsSubmitting(false)
+      setSubmitting(false)
     }
   }
 
   return (
     <section className="login-card" aria-labelledby="login-title">
-      <a className="login-brand" href="#home">Campus<span>Find</span></a>
       <span className="eyebrow">CAMPUS LOST &amp; FOUND</span>
-      <h1 id="login-title">{isSignUp ? 'Create your account' : 'Welcome back'}</h1>
+
+      <h1 id="login-title">
+        {isSignUp ? 'Create your account' : 'Welcome back'}
+      </h1>
+
       <p className="login-intro">
-        {isSignUp ? 'Create an account to report and manage campus items.' : 'Sign in to manage your campus reports.'}
+        {isSignUp
+          ? 'Create a local account or use your UIC Google account.'
+          : 'Sign in to manage your campus reports.'}
       </p>
 
       <div className="auth-notice" role="note">
-        Your account is stored securely on the CampusFind server. Use a unique password and do not share it.
+        Your account is stored securely on the CampusFind server.
+        Use a unique password and do not share it.
       </div>
 
-      {message && (
+      {(rejected || error) && (
         <div className="login-message" role="alert">
-          <span>{message}</span>
+          {rejected
+            ? 'Only eligible @uic.edu.ph accounts are allowed.'
+            : error}
         </div>
       )}
 
       <form className="login-fields" onSubmit={submit}>
         {isSignUp && (
-          <>
-            <label htmlFor="account-name">Full name</label>
+          <label>
+            Full name
             <input
-              autoComplete="name"
-              id="account-name"
-              maxLength={80}
-              onChange={(event) => setName(event.target.value)}
-              required
+              type="text"
               value={name}
-            />
-          </>
-        )}
-        <label htmlFor="account-email">Email address</label>
-        <input
-          autoComplete="email"
-          id="account-email"
-          name="email"
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="you@example.com"
-          required
-          type="email"
-          value={email}
-        />
-        <label htmlFor="account-password">Password</label>
-        <input
-          autoComplete={isSignUp ? 'new-password' : 'current-password'}
-          id="account-password"
-          minLength={8}
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          type="password"
-          value={password}
-        />
-        {isSignUp && (
-          <>
-            <label htmlFor="confirm-password">Confirm password</label>
-            <input
-              autoComplete="new-password"
-              id="confirm-password"
-              onChange={(event) => setConfirmPassword(event.target.value)}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Enter your full name"
+              autoComplete="name"
               required
-              type="password"
-              value={confirmPassword}
             />
-          </>
+          </label>
         )}
-        <button className="login-submit" disabled={isSubmitting} type="submit">
-          {isSubmitting ? 'Please wait…' : isSignUp ? 'Create account' : 'Sign in'}
+
+        <label>
+          UIC email
+          <input
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="Enter your UIC email"
+            autoComplete="email"
+            required
+          />
+        </label>
+
+        <label>
+          Password
+          <input
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="Enter your password"
+            autoComplete={isSignUp ? 'new-password' : 'current-password'}
+            required
+            minLength={8}
+          />
+        </label>
+
+        <button
+          type="submit"
+          className="login-submit"
+          disabled={submitting}
+        >
+          {submitting
+            ? 'Please wait...'
+            : isSignUp
+              ? 'Create account'
+              : 'Sign in'}
         </button>
       </form>
 
+      <a
+        className="login-submit google-login"
+        href={`${API_BASE_URL}/auth/google`}
+      >
+        {isSignUp ? 'Create account with Google' : 'Sign in with Google'}
+      </a>
+
       <p className="auth-switch">
-        {isSignUp ? 'Already have an account?' : 'New to CampusFind?'}
+        {isSignUp
+          ? 'Already have an account?'
+          : 'New to CampusFind?'}
+
         <button
           type="button"
           onClick={() => {
-            setMode(isSignUp ? 'sign-in' : 'sign-up')
-            setMessage('')
+            setIsSignUp((current) => !current)
+            setError('')
           }}
         >
           {isSignUp ? 'Sign in' : 'Create account'}
         </button>
       </p>
-      <a className="login-back-link" href="#home">← Back to campus listings</a>
     </section>
   )
 }

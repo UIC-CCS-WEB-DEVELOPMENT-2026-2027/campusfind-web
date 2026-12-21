@@ -24,7 +24,7 @@ class AuthController extends Controller
         $user = User::create([
             'name' => trim($validated['name']),
             'email' => Str::lower(trim($validated['email'])),
-            'password' => $validated['password'],
+            'password' => Hash::make($validated['password']),
         ]);
 
         Auth::guard('web')->login($user);
@@ -42,7 +42,7 @@ class AuthController extends Controller
 
         $user = User::where('email', Str::lower(trim($validated['email'])))->first();
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
+        if (! $user || ! $user->password || ! Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['Email or password is incorrect.'],
             ]);
