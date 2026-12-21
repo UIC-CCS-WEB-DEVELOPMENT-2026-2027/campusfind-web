@@ -1,14 +1,18 @@
+
 .site-header {
-  position: relative;
-  z-index: 2;
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   min-height: 70px;
   align-items: center;
   justify-content: space-between;
   gap: 28px;
   padding: 0 max(5vw, 22px);
-  border-bottom: 1px solid #edf0f5;
-  background: #fff;
+  border-bottom: 1px solid #dce2f0;
+  background: rgba(250, 251, 255, 0.96);
+  box-shadow: 0 4px 18px rgba(47, 61, 105, 0.06);
+  backdrop-filter: blur(14px);
 }
 
 .brand {
@@ -34,7 +38,8 @@
   place-items: center;
   border-radius: 10px;
   color: #fff;
-  background: #626ad0;
+  background: linear-gradient(145deg, #737de0, #5964c4);
+  box-shadow: 0 4px 10px rgba(82, 96, 194, 0.22);
   font-size: 27px;
   line-height: 1;
   transform: rotate(-15deg);
@@ -54,52 +59,6 @@
   font-weight: 600;
   text-decoration: none;
   transition: color 150ms ease;
-}
-
-.primary-nav a:hover,
-.sign-in-link:hover,
-.account-name:hover {
-  color: #555fca;
-}
-
-.sign-in-link {
-  flex: 0 0 auto;
-  padding: 9px 16px;
-  border: 1px solid #e2e6ee;
-  border-radius: 8px;
-  color: #344158;
-}
-
-.account-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 12px;
-}
-
-.account-name {
-  color: #48556b;
-  text-decoration: none;
-}
-
-.sign-out-button {
-  cursor: pointer;
-  background: #fff;
-  font-family: inherit;
-}
-
-.site-header {
-  position: sticky;
-  top: 0;
-  border-bottom-color: #dce2f0;
-  background: rgba(250, 251, 255, 0.94);
-  box-shadow: 0 4px 18px rgba(47, 61, 105, 0.06);
-  backdrop-filter: blur(14px);
-}
-
-.brand-mark {
-  background: linear-gradient(145deg, #737de0, #5964c4);
-  box-shadow: 0 4px 10px rgba(82, 96, 194, 0.22);
 }
 
 .primary-nav a {
@@ -125,22 +84,179 @@
   transform: scaleX(1);
 }
 
-.sign-in-link:not(.sign-out-button) {
-  border-color: #cbd2f4;
+.primary-nav a:hover,
+.sign-in-link:hover,
+.account-name:hover {
+  color: #555fca;
+}
+
+.account-actions,
+.mobile-account {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.account-name {
+  color: #48556b;
+}
+
+.sign-in-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 16px;
+  border: 1px solid #cbd2f4;
+  border-radius: 8px;
   color: #4d59b6;
   background: #f1f2ff;
 }
 
-.sign-in-link:not(.sign-out-button):hover {
+.sign-in-link:hover {
   border-color: #aeb8ef;
   background: #e7eaff;
 }
 
-@media (max-width: 620px) {
+.sign-out-button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.hamburger-button {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0;
+  border: 1px solid #e1e5f4;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.hamburger-button span {
+  width: 19px;
+  height: 2px;
+  border-radius: 2px;
+  background: #515dbb;
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.hamburger-button.is-open span:first-child {
+  transform: translateY(7px) rotate(45deg);
+}
+
+.hamburger-button.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-button.is-open span:last-child {
+  transform: translateY(-7px) rotate(-45deg);
+}
+
+.mobile-menu {
+  display: none;
+}
+
+/* Mobile and tablet navigation */
+@media (max-width: 760px) {
   .site-header {
-    min-height: 64px;
+    min-height: 66px;
     gap: 12px;
-    padding: 0 18px;
+    padding: 0 22px;
+  }
+
+  .primary-nav,
+  .desktop-account {
+    display: none;
+  }
+
+  .hamburger-button {
+    display: flex;
+  }
+
+  .mobile-menu {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 0;
+    left: 0;
+    display: block;
+    max-height: calc(100vh - 67px);
+    overflow-y: auto;
+    padding: 12px 22px 20px;
+    border-bottom: 1px solid #e5e9f5;
+    background: #fff;
+    box-shadow: 0 12px 22px rgba(47, 61, 105, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transition:
+      opacity 180ms ease,
+      transform 180ms ease,
+      visibility 180ms ease;
+  }
+
+  .mobile-menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .mobile-nav-links {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-nav-links a {
+    padding: 15px 12px;
+    border-bottom: 1px solid #f0f1f7;
+    border-radius: 7px;
+    color: #48556b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 150ms ease, background 150ms ease;
+  }
+
+  .mobile-nav-links a:hover,
+  .mobile-nav-links a:focus-visible {
+    color: #555fca;
+    background: #f3f4ff;
+  }
+
+  .mobile-account {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 17px 12px 5px;
+  }
+
+  .mobile-account .account-name {
+    overflow-wrap: anywhere;
+  }
+
+  .mobile-account .sign-in-link {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .mobile-menu {
+    padding-right: 16px;
+    padding-left: 16px;
   }
 
   .brand {
@@ -151,55 +267,12 @@
     width: 29px;
     height: 29px;
   }
-
-  .primary-nav {
-    gap: 13px;
-  }
-
-  .primary-nav a {
-    font-size: 11px;
-  }
-
-  .primary-nav a:last-child {
-    display: none;
-  }
-
-  .sign-in-link {
-    padding: 8px 11px;
-    font-size: 12px;
-  }
-
-  .account-actions {
-    gap: 7px;
-  }
-
-  .account-name {
-    max-width: 85px;
-    overflow: hidden;
-    font-size: 10px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 }
 
-@media (max-width: 420px) {
-  .primary-nav {
-    display: flex;
-    gap: 0;
-  }
-
-  .primary-nav a {
-    display: none;
-  }
-
-  .primary-nav a:nth-child(3) {
-    display: inline;
-    font-size: 11px;
-  }
-
-  .site-header {
-    gap: 8px;
-    padding-right: 14px;
-    padding-left: 14px;
+@media (prefers-reduced-motion: reduce) {
+  .hamburger-button span,
+  .mobile-menu,
+  .mobile-nav-links a {
+    transition: none;
   }
 }
