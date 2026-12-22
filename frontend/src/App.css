@@ -31,15 +31,15 @@
   place-items: center;
   box-sizing: border-box;
   background:
-    radial-gradient(ellipse at 15% 20%, rgba(255, 222, 192, 0.48), transparent 28rem),
-    linear-gradient(135deg, #e5edff 0%, #f0ebff 54%, #e4f5f0 100%);
+    radial-gradient(ellipse at 15% 20%, rgba(255, 198, 218, 0.5), transparent 28rem),
+    linear-gradient(135deg, #FFF5F8 0%, #FCE4EE 54%, #F8C8DC 100%);
 }
 
 .app-storage-error {
   padding: 10px max(5vw, 22px);
-  border-bottom: 1px solid #f0c9c5;
-  color: #8a3730;
-  background: #fff3f1;
+  border-bottom: 1px solid #F1C5D5;
+  color: #963D60;
+  background: #FFF0F4;
   font-size: 12px;
   line-height: 1.5;
 }

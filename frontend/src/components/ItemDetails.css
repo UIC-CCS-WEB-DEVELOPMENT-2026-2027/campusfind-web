@@ -6,7 +6,7 @@
   overflow-y: auto;
   padding: 24px 16px;
   place-items: center;
-  background: rgba(25, 36, 56, 0.58);
+  background: rgba(73, 35, 54, 0.58);
   animation: item-backdrop-in 180ms ease-out both;
 }
 
@@ -21,10 +21,10 @@
   grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr);
   width: min(100%, 760px);
   overflow: hidden;
-  border: 1px solid #e6eaf1;
+  border: 1px solid #F1D5E0;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 24px 70px rgba(22, 32, 53, 0.28);
+  background: #FFF5F8;
+  box-shadow: 0 24px 70px rgba(120, 55, 83, 0.22);
   animation: item-dialog-in 220ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
@@ -61,10 +61,10 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid #e1e5ed;
+  border: 1px solid #F1D5E0;
   border-radius: 50%;
-  color: #526078;
-  background: #fff;
+  color: #A94D73;
+  background: #FFFFFF;
   cursor: pointer;
   font-size: 23px;
   line-height: 1;
@@ -76,19 +76,19 @@
   min-height: 350px;
   overflow: hidden;
   place-items: center;
-  background: #f0efff;
+  background: #FCE4EE;
 }
 
 .item-details-image.blue {
-  background: #eaf3ff;
+  background: #FCEAF2;
 }
 
 .item-details-image.mint {
-  background: #e8f7f2;
+  background: #EAF7F0;
 }
 
 .item-details-image.peach {
-  background: #fff1e9;
+  background: #FFF0E8;
 }
 
 .item-details-fallback {
@@ -112,7 +112,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #778398;
+  color: #806B75;
   font-size: 12px;
 }
 
@@ -122,13 +122,13 @@
 
 .item-details-content h2 {
   margin: 17px 0 10px;
-  color: #253148;
+  color: #3D2632;
   font-size: clamp(24px, 4vw, 32px);
   letter-spacing: -1px;
 }
 
 .item-details-description {
-  color: #68758a;
+  color: #806B75;
   font-size: 14px;
   line-height: 1.65;
   overflow-wrap: anywhere;
@@ -139,7 +139,7 @@
   gap: 14px;
   margin: 23px 0 0;
   padding-top: 18px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #F1D5E0;
 }
 
 .item-details-facts div {
@@ -149,13 +149,13 @@
 }
 
 .item-details-facts dt {
-  color: #8993a4;
+  color: #A28B96;
   font-size: 11px;
 }
 
 .item-details-facts dd {
   margin: 0;
-  color: #39475d;
+  color: #624653;
   font-size: 12px;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -164,7 +164,7 @@
 .item-details-credit {
   display: inline-block;
   margin-top: 20px;
-  color: #535fbd;
+  color: #C94F83;
   font-size: 11px;
   font-weight: 650;
 }
@@ -172,29 +172,29 @@
 .item-contact {
   margin-top: 23px;
   padding-top: 18px;
-  border-top: 1px solid #edf0f4;
+  border-top: 1px solid #F1D5E0;
 }
 
 .item-contact h3 {
   margin: 0 0 10px;
-  color: #344158;
+  color: #624653;
   font-size: 13px;
 }
 
 .item-contact-note,
 .item-contact-success {
-  color: #68758a;
+  color: #806B75;
   font-size: 11px;
   line-height: 1.6;
 }
 
 .item-contact-note a {
-  color: #535fbd;
+  color: #C94F83;
   font-weight: 700;
 }
 
 .item-contact-success {
-  color: #28765b;
+  color: #28765B;
 }
 
 .item-contact-form {
@@ -203,7 +203,7 @@
 }
 
 .item-contact-form label {
-  color: #46536a;
+  color: #624653;
   font-size: 11px;
   font-weight: 650;
 }
@@ -212,9 +212,10 @@
 .item-contact-form select {
   width: 100%;
   padding: 9px 10px;
-  border: 1px solid #dfe4ed;
+  border: 1px solid #EBC8D7;
   border-radius: 7px;
-  color: #344158;
+  color: #624653;
+  background: #FFFFFF;
   font: inherit;
   font-size: 11px;
 }
@@ -227,21 +228,21 @@
   justify-self: start;
   min-height: 36px;
   padding: 0 12px;
-  border: 1px solid #5964d8;
+  border: 1px solid #C94F83;
   border-radius: 7px;
-  color: #fff;
-  background: #5964d8;
+  color: #FFFFFF;
+  background: #C94F83;
   cursor: pointer;
   font-size: 11px;
   font-weight: 700;
 }
 
 .item-contact-form button:hover {
-  background: #4d58c8;
+  background: #A93D6D;
 }
 
 .item-contact-error {
-  color: #a44a40;
+  color: #A44A40;
   font-size: 11px;
   line-height: 1.5;
 }
@@ -252,15 +253,6 @@
     width: min(100%, 440px);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .item-details-backdrop,
-    .item-details-backdrop.is-closing,
-    .item-details-dialog,
-    .item-details-backdrop.is-closing .item-details-dialog {
-      animation-duration: 0.01ms;
-    }
-  }
-
   .item-details-image {
     min-height: 240px;
     max-height: 40vh;
@@ -268,5 +260,14 @@
 
   .item-details-content {
     padding: 24px 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-details-backdrop,
+  .item-details-backdrop.is-closing,
+  .item-details-dialog,
+  .item-details-backdrop.is-closing .item-details-dialog {
+    animation-duration: 0.01ms;
   }
 }

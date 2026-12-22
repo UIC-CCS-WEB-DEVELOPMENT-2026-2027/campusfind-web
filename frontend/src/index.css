@@ -1,17 +1,21 @@
 :root {
-  --color-ink: #26334a;
-  --color-muted: #67758c;
-  --color-primary: #5663c7;
-  --color-primary-dark: #424fae;
-  --color-border: #d9e0ef;
-  --color-surface: #ffffff;
-  --color-page: #f2f5fb;
-  --color-lavender: #eef0ff;
-  --color-blue: #eaf4ff;
-  --color-mint: #e9f7f0;
-  --color-peach: #fff1e6;
+  /* Main color palette */
+  --color-ink: #3D2632;
+  --color-muted: #806B75;
+  --color-primary: #E879A9;
+  --color-primary-dark: #C94F83;
+  --color-border: #F1D5E0;
+  --color-surface: #FFFFFF;
+  --color-page: #FFF5F8;
+
+  /* Soft accent colors */
+  --color-lavender: #FCEAF2;
+  --color-blue: #FCEEF4;
+  --color-mint: #EAF7F0;
+  --color-peach: #FFF0E8;
+
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #182235;
+  color: var(--color-ink);
   background: var(--color-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,7 +32,7 @@
 
 html {
   min-width: 320px;
-  scroll-behavior: auto;
+  scroll-behavior: smooth;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,7 +46,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 8% 12%, rgba(219, 226, 255, 0.45), transparent 34rem),
+    radial-gradient(ellipse at 8% 12%, rgba(248, 200, 220, 0.45), transparent 34rem),
     var(--color-page);
 }
 
@@ -67,6 +71,6 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #9bbcff;
+  outline: 3px solid #E879A9;
   outline-offset: 2px;
 }
